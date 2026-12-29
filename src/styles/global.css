@@ -70,19 +70,19 @@ h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px
 }
 .reading-row .label { color: var(--muted); }
 
-footer { margin-top: 40px; color: var(--muted); font-size: 14px; }
+footer { margin-top: 40px; color: var(--muted); font-size: 16px; }
 .contact { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin-bottom: 18px; }
-.contact-item { display: inline-flex; align-items: center; gap: 6px; }
+.contact-item { display: inline-flex; align-items: center; gap: 4px; }
 .copy-btn {
   appearance: none; border: none; background: none; color: var(--muted);
-  cursor: pointer; padding: 4px; line-height: 0; border-radius: 4px;
+  cursor: pointer; padding: 10px; margin: -6px 0; line-height: 0; border-radius: 999px;
 }
 .copy-btn:hover { color: var(--text); }
 .copied { font-size: 12.5px; color: var(--muted); }
 .footer-line { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .replay-btn, .theme-btn {
   appearance: none; border: none; background: none; color: var(--muted);
-  cursor: pointer; font: inherit; font-size: 14px; padding: 4px 0;
+  cursor: pointer; font: inherit; font-size: 16px; padding: 8px 0;
   display: inline-flex; align-items: center; gap: 6px;
 }
 .replay-btn:hover, .theme-btn:hover { color: var(--text); }
