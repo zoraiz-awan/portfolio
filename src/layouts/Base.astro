@@ -21,7 +21,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://zoraizawan.com/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://zoraizawan.com/og.png" />
     <script is:inline>
       // Runs before first paint so theme and intro state never flash:
       // returning visitors and reduced-motion users skip the intro entirely.
