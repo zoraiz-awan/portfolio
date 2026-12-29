@@ -45,9 +45,9 @@ a:hover { text-decoration-color: currentColor; }
 
 h1.name { font-size: 32px; font-weight: 300; letter-spacing: -0.03em; line-height: 1.15; margin: 0; white-space: nowrap; }
 .role { color: var(--muted); margin: 5px 0 0; font-size: 15px; }
-.bio { margin-top: 30px; }
-.bio p { margin: 0 0 14px; }
-.currently { color: var(--muted); font-size: 14px; margin-top: 18px; }
+.bio { margin-top: 20px; }
+.bio p { margin: 0 0 8px; line-height: 1.55; }
+.currently { color: var(--muted); font-size: 14px; margin-top: 12px; }
 
 section { margin-top: 56px; }
 h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px; color: var(--text); }
