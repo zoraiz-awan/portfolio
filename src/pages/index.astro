@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 5);
+const fmt = (d: Date) => d.toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' });
+---
+<Base home title="Zoraiz Awan — Cloud & Software Engineer" description="Cloud & Software Engineer. I deploy and operate cloud platforms and build secure, elegant software.">
+  <header>
+    <h1 class="name">Zoraiz Awan</h1>
+    <p class="role">Cloud &amp; Software Engineer</p>
+  </header>
+
+  <div class="bio">
+    <p>I deploy and operate cloud platforms and build secure, elegant software.</p>
+    <p>Financial markets are the other obsession: studying them, building systematic trading strategies.</p>
+    <p>Away from the keyboard: endurance training, altitude, and adrenaline.</p>
+    <p>I thrive in technical, client-centric environments.</p>
+    <p><strong>Working toward roles where technology meets business.</strong></p>
+    <p class="currently">Currently: learning AI, building with agents daily.</p>
+  </div>
+
+  <section aria-labelledby="projects-heading">
+    <h2 id="projects-heading">Projects</h2>
+    <ul class="rows">
+      {projects.map((p) => (
+        <li>
+          <a class="row-link" href={`/projects/${p.id}/`}>
+            <span class="row-title">{p.data.title}</span>
+            <div class="row-summary">{p.data.summary}</div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="writing-heading">
+    <h2 id="writing-heading">Writing</h2>
+    <p class="section-intro">Writing my mind: AI, finance, and random thoughts.</p>
+    {posts.length > 0 ? (
+      <ul class="rows">
+        {posts.map((post) => (
+          <li>
+            <a class="row-link" href={`/blog/${post.id}/`}>
+              <span class="row-date">{fmt(post.data.pubDate)}</span>
+              <span class="row-title">{post.data.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty">First post soon.</p>
+    )}
+    <p><a href="/blog/">All writing</a></p>
+  </section>
+
+  <div class="reading-row">
+    <span class="label">Currently reading</span>
+    <span>Psycho-Cybernetics</span>
+  </div>
+
+  <Footer />
+</Base>

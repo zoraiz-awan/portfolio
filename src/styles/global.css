@@ -1,0 +1,154 @@
+/* Design tokens: one place to change the palette, everything else
+   references these so light/dark stay in sync. */
+:root {
+  --bg: #f5f5f4;
+  --text: #1c1917;
+  --muted: #78716c;
+  --hairline: #e7e5e4;
+  --ink: #1e3a8a;
+  --column: 640px;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #111111;
+  --text: #f5f5f5;
+  --muted: #a3a3a3;
+  --hairline: #262626;
+  /* Ink blue is too dark on #111, so the signature lifts in dark mode. */
+  --ink: #93c5fd;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 0; background: var(--bg); padding: 8px 14px; z-index: 60;
+}
+.skip-link:focus { left: 12px; top: 12px; }
+
+.column { max-width: var(--column); margin: 0 auto; padding: 72px 24px 48px; }
+@media (max-width: 480px) { .column { padding: 48px 20px 40px; } }
+
+h1.name { font-size: 32px; font-weight: 300; letter-spacing: -0.03em; line-height: 1.15; margin: 0; white-space: nowrap; }
+.role { color: var(--muted); margin: 5px 0 0; font-size: 15px; }
+.bio { margin-top: 30px; }
+.bio p { margin: 0 0 14px; }
+.currently { color: var(--muted); font-size: 14px; margin-top: 18px; }
+
+section { margin-top: 56px; }
+h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px; color: var(--text); }
+.section-intro { color: var(--muted); margin: 0 0 18px; font-size: 15px; }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { border-top: 1px solid var(--hairline); }
+.rows li:last-child { border-bottom: 1px solid var(--hairline); }
+.row-link { display: block; padding: 14px 0; text-decoration: none; }
+.row-link:hover .row-title { text-decoration: underline; text-underline-offset: 3px; }
+.row-title { font-weight: 500; }
+.row-summary { color: var(--muted); font-size: 14.5px; margin-top: 2px; }
+.row-date { color: var(--muted); font-size: 14px; float: right; margin-left: 16px; }
+.empty { color: var(--muted); font-size: 15px; }
+
+.reading-row {
+  margin-top: 56px; padding: 14px 0;
+  border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+  display: flex; justify-content: space-between; gap: 16px; font-size: 15px;
+}
+.reading-row .label { color: var(--muted); }
+
+footer { margin-top: 40px; color: var(--muted); font-size: 14px; }
+.contact { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin-bottom: 18px; }
+.contact-item { display: inline-flex; align-items: center; gap: 6px; }
+.copy-btn {
+  appearance: none; border: none; background: none; color: var(--muted);
+  cursor: pointer; padding: 4px; line-height: 0; border-radius: 4px;
+}
+.copy-btn:hover { color: var(--text); }
+.copied { font-size: 12.5px; color: var(--muted); }
+.footer-line { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.replay-btn, .theme-btn {
+  appearance: none; border: none; background: none; color: var(--muted);
+  cursor: pointer; font: inherit; font-size: 14px; padding: 4px 0;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.replay-btn:hover, .theme-btn:hover { color: var(--text); }
+
+/* Article / detail pages */
+.back { color: var(--muted); font-size: 14px; text-decoration: none; }
+.back:hover { color: var(--text); }
+article h1 { font-size: 28px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.25; margin: 28px 0 6px; }
+article .lede { color: var(--muted); margin: 0 0 28px; }
+article h2 { margin-top: 36px; }
+article p, article li { font-size: 16px; }
+article code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+article pre { background: var(--hairline); padding: 16px; overflow-x: auto; border-radius: 6px; }
+article blockquote { margin: 0; padding-left: 16px; border-left: 1px solid var(--hairline); color: var(--muted); }
+.stack-line { color: var(--muted); font-size: 14px; margin-top: 40px; border-top: 1px solid var(--hairline); padding-top: 16px; }
+.post-date { color: var(--muted); font-size: 14px; }
+.year { color: var(--muted); font-size: 14px; margin: 28px 0 4px; font-weight: 500; }
+
+/* ---- Signature intro ----
+   The page starts blurred ("fog") only when the inline head script has
+   decided this is a first visit; returning visitors never see a flash. */
+#page { will-change: filter; }
+html.intro-playing #page { filter: blur(16px) saturate(0.6) contrast(0.85); }
+html.intro-revealing #page {
+  /* Ease-out with a long tail: clears fast at first, then lingers hazy
+     before settling sharp, which is how fog actually lifts. */
+  transition: filter 1.35s cubic-bezier(0.16, 0.84, 0.3, 1);
+  filter: blur(0) saturate(1) contrast(1);
+}
+#intro {
+  position: fixed; inset: 0; z-index: 50; background: var(--bg);
+  display: none; align-items: center; justify-content: center;
+}
+html.intro-playing #intro, html.intro-revealing #intro { display: flex; }
+#intro .signature {
+  font-family: 'Allura', cursive; font-size: clamp(56px, 13vw, 96px);
+  color: var(--ink); line-height: 1; white-space: nowrap; user-select: none;
+}
+#intro .signature .ch {
+  display: inline-block;
+  /* Each letter is wiped in left-to-right in sequence, so the name
+     reads as being written rather than fading in as a block. */
+  clip-path: inset(-20% 100% -20% 0);
+  opacity: 0;
+}
+html.intro-writing #intro .signature .ch {
+  animation: write-letter 0.32s ease forwards;
+  animation-delay: calc(var(--i) * 0.145s);
+}
+@keyframes write-letter {
+  from { clip-path: inset(-20% 100% -20% 0); opacity: 1; }
+  to { clip-path: inset(-20% 0% -20% 0); opacity: 1; }
+}
+html.intro-revealing #intro {
+  /* Signature dissolves into the fog while the page sharpens under it. */
+  transition: opacity 0.55s ease, filter 0.55s ease;
+  opacity: 0; filter: blur(10px); pointer-events: none;
+}
+#intro .hint {
+  position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+  color: var(--muted); font-size: 12.5px; letter-spacing: 0.04em;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+html.intro-hint #intro .hint { opacity: 0.75; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #page, #intro, body { transition: none !important; }
+}

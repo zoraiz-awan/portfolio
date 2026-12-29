@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+// Group by year so the archive stays scannable as it grows.
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const y = post.data.pubDate.getFullYear();
+  byYear.set(y, [...(byYear.get(y) ?? []), post]);
+}
+const fmt = (d: Date) => d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+---
+<Base title="Writing — Zoraiz Awan" description="Writing my mind: AI, finance, and random thoughts.">
+  <a class="back" href="/">&larr; Home</a>
+  <article>
+    <h1>Writing</h1>
+    <p class="lede">Writing my mind: AI, finance, and random thoughts.</p>
+    {posts.length === 0 && <p class="empty">First post soon.</p>}
+    {[...byYear.entries()].map(([year, yearPosts]) => (
+      <>
+        <p class="year">{year}</p>
+        <ul class="rows">
+          {yearPosts.map((post) => (
+            <li>
+              <a class="row-link" href={`/blog/${post.id}/`}>
+                <span class="row-date">{fmt(post.data.pubDate)}</span>
+                <span class="row-title">{post.data.title}</span>
+                <div class="row-summary">{post.data.description}</div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))}
+  </article>
+  <Footer />
+</Base>

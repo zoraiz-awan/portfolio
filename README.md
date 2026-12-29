@@ -1,0 +1,89 @@
+# zoraizawan.com
+
+Personal portfolio and blog for Zoraiz Awan. Static site, Markdown content,
+deployed on Cloudflare Pages.
+
+## Run it
+
+```sh
+npm install
+npm run dev      # local dev server
+npm run build    # type-check (astro check) + production build into dist/
+npm run preview  # preview the production build
+```
+
+## Publish a blog post
+
+1. Copy `src/content/blog/sample-draft.md` to a new file, e.g.
+   `src/content/blog/my-post.md`. The filename becomes the URL:
+   `/blog/my-post/`.
+2. Fill in `title`, `description`, `pubDate`, set `draft: false`, write.
+3. Commit and push. Cloudflare Pages rebuilds and the post is live in
+   about a minute. The homepage Writing list, `/blog/`, RSS, and sitemap
+   update themselves from the files.
+
+Projects work the same way in `src/content/projects/`: one Markdown file
+per project, `order` controls homepage position.
+
+## Why this stack
+
+**Astro over Next.js.** This site is content, not an app. Astro treats
+Markdown collections as first-class with schema-validated frontmatter, and
+ships almost no JavaScript: pages are static HTML, the signature intro is
+one small script. Next.js would add a React runtime and server concepts
+this site never uses. Plain HTML was the other option; it is simpler still,
+but every blog post becomes manual copy-paste and the index/RSS/sitemap
+would be maintained by hand.
+
+**Cloudflare Pages over Vercel / GitHub Pages.** Free tier with unlimited
+bandwidth, fast CDN, custom domain and HTTPS handled automatically, and
+the domain itself is registered at Cloudflare so DNS connects itself.
+Vercel's Hobby plan is personal/non-commercial only. GitHub Pages is
+slower and more limited on headers/redirects. Security headers live in
+`public/_headers`, which Cloudflare applies to every response.
+
+**Markdown over a headless CMS.** Files in git are the CMS: free, no login
+surface to attack, full history, publish by pushing. A headless CMS
+(Sanity, Contentful, Decap) adds an account and maintenance for editing
+that mostly happens through an AI assistant anyway. Decap CMS can be
+added later on top of the same files if a browser editor is ever wanted.
+
+**Plain CSS over Tailwind.** The design is a narrow column, two palettes,
+and hairlines. Design tokens in `src/styles/global.css` cover it; Tailwind
+would add a build dependency and utility-class noise for no gain at this
+size.
+
+**TypeScript strict + content schemas.** A typo in frontmatter fails the
+build instead of publishing a broken page.
+
+## Design notes
+
+- Narrow ~640px column on desktop and mobile, thin elegant sans, generous
+  whitespace. Headings are black/near-white; grey is only for dates,
+  descriptions, and labels.
+- Light `#f5f5f4`, dark `#111111`. Follows the system setting; the footer
+  Theme toggle overrides and is remembered.
+- Signature intro: Allura script written letter by letter in ink blue,
+  dissolving into a fog lift as the page sharpens. Plays once per visitor
+  (localStorage), tap/scroll/key skips instantly, reduced-motion skips it,
+  footer "Replay intro" (or pressing R) runs it again. The intro exists to
+  be remembered, not to make anyone wait twice.
+
+## Deploy flow
+
+GitHub repo -> Cloudflare Pages (connected once in the dashboard, build
+command `npm run build`, output `dist`) -> every push to `main` deploys,
+pull requests get preview URLs. Custom domain `zoraizawan.com`, HTTPS
+forced by Cloudflare, `www` redirected to the apex in Cloudflare settings.
+CI (`.github/workflows/ci.yml`) runs type-check and build on every push;
+Dependabot opens weekly dependency updates.
+
+## Decision log
+
+- 2026-12-29: Domain `zoraizawan.com` bought at Cloudflare Registrar.
+  Auto-renew intentionally left off by owner; expires 2027-12-29, renew
+  before then.
+- 2026-12-29: No CMS, no analytics cookies, no contact form. Email link
+  only, so there is no form data to protect.
+- 2026-12-29: Projects before Writing on the homepage: proof first, depth
+  second. Revisit if writing becomes the main draw.

@@ -1,0 +1,76 @@
+---
+// Signature intro. Letters are spans so CSS can write them in sequence;
+// the space is kept as a plain gap between the two words.
+const name = 'Zoraiz Awan';
+let i = 0;
+const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
+---
+<div id="intro" aria-hidden="true">
+  <div class="signature">
+    {letters.map(({ ch, index }) =>
+      ch === ' ' ? <span>&nbsp;</span> : <span class="ch" style={`--i:${index}`}>{ch}</span>
+    )}
+  </div>
+  <div class="hint">tap to skip</div>
+</div>
+
+<script>
+  // Timeline: write (~1.8s) -> brief hold -> dissolve + fog lift (~1.35s).
+  // Kept in JS (not pure CSS) so skip, replay, and once-only all share
+  // one code path instead of three sets of animation rules.
+  const WRITE_MS = 1800;
+  const HOLD_MS = 350;
+  const REVEAL_MS = 1350;
+  const root = document.documentElement;
+  let timers: number[] = [];
+  let playing = false;
+
+  function clearTimers() {
+    timers.forEach((t) => window.clearTimeout(t));
+    timers = [];
+  }
+
+  function finish() {
+    clearTimers();
+    playing = false;
+    root.classList.remove('intro-playing', 'intro-writing', 'intro-hint', 'intro-revealing');
+    try { localStorage.setItem('intro-seen', '1'); } catch { /* private mode */ }
+  }
+
+  function play() {
+    if (playing) return;
+    playing = true;
+    clearTimers();
+    root.classList.remove('intro-revealing');
+    root.classList.add('intro-playing');
+    // Force reflow so re-adding the writing class restarts letter animations.
+    void document.body.offsetHeight;
+    root.classList.add('intro-writing');
+    timers.push(window.setTimeout(() => root.classList.add('intro-hint'), 400));
+    timers.push(window.setTimeout(() => {
+      root.classList.remove('intro-hint');
+      root.classList.add('intro-revealing');
+    }, WRITE_MS + HOLD_MS));
+    timers.push(window.setTimeout(finish, WRITE_MS + HOLD_MS + REVEAL_MS));
+  }
+
+  function skip() {
+    if (playing) finish();
+  }
+
+  // Skip instantly on tap, scroll, or key: an intro should never be a toll booth.
+  window.addEventListener('pointerdown', skip, { passive: true });
+  window.addEventListener('wheel', skip, { passive: true });
+  window.addEventListener('touchmove', skip, { passive: true });
+  window.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() === 'r' && !playing) play();
+    else skip();
+  });
+
+  document.querySelector('[data-replay-intro]')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    play();
+  });
+
+  if (root.classList.contains('intro-playing')) play();
+</script>

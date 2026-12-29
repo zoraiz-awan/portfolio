@@ -1,0 +1,49 @@
+---
+import '@fontsource/allura';
+import '../styles/global.css';
+import Intro from '../components/Intro.astro';
+
+interface Props { title: string; description: string; home?: boolean; }
+const { title, description, home = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en" data-home={home ? "true" : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="Zoraiz Awan — Writing" href="/rss.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <script is:inline>
+      // Runs before first paint so theme and intro state never flash:
+      // returning visitors and reduced-motion users skip the intro entirely.
+      (function () {
+        const root = document.documentElement;
+        try {
+          const saved = localStorage.getItem('theme');
+          root.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          const seen = localStorage.getItem('intro-seen');
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!seen && !reduced && root.dataset.home === 'true') root.classList.add('intro-playing');
+        } catch { root.dataset.theme = 'light'; }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Intro />
+    <div id="page">
+      <main id="main" class="column">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>
