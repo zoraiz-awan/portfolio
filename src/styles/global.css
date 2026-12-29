@@ -157,3 +157,12 @@ html.intro-hint #intro .hint { opacity: 0.75; }
   html { scroll-behavior: auto; }
   #page, #intro, body { transition: none !important; }
 }
+
+.logo-strip {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+  padding: 20px 0; margin: 28px 0 8px;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+.logo-strip img { height: 28px; width: auto; }
