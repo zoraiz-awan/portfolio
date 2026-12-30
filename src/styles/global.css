@@ -166,3 +166,4 @@ html.intro-hint #intro .hint { opacity: 0.75; }
   border-bottom: 1px solid var(--hairline);
 }
 .logo-strip img { height: 28px; width: auto; }
+.logo-strip img[src*="cohere"] { height: 16px; }
