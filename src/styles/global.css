@@ -167,3 +167,6 @@ html.intro-hint #intro .hint { opacity: 0.75; }
 }
 .logo-strip img { height: 28px; width: auto; }
 .logo-strip img[src*="cohere"] { height: 16px; }
+
+.reading-title { color: #1a7f37; }
+:root[data-theme="dark"] .reading-title { color: #3fb950; }
