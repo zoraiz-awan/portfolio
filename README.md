@@ -3,6 +3,8 @@
 Personal portfolio and blog for Zoraiz Awan. Static site, Markdown content,
 deployed on Cloudflare Pages.
 
+Documentation: [docs/](docs/README.md) covers architecture, the content guide, and decisions.
+
 ## Run it
 
 ```sh
