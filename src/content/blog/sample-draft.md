@@ -3,6 +3,7 @@ title: Sample draft (not published)
 description: Placeholder showing the frontmatter a real post needs.
 pubDate: 2026-12-29
 draft: true
+pinned: false
 ---
 
 This file exists so the first real post has a template to copy. It is

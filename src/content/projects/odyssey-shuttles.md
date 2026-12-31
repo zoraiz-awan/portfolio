@@ -3,6 +3,7 @@ title: Odyssey Shuttles
 summary: Ottawa charter and shuttle business. I run operations and growth.
 stack: Operations · SEO and content · Outbound sales · Quoting
 order: 3
+pinned: true
 link: https://odysseyshuttles.ca
 linkLabel: odysseyshuttles.ca
 ---

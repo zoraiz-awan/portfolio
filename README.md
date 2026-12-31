@@ -19,11 +19,20 @@ npm run preview  # preview the production build
    `/blog/my-post/`.
 2. Fill in `title`, `description`, `pubDate`, set `draft: false`, write.
 3. Commit and push. Cloudflare Pages rebuilds and the post is live in
-   about a minute. The homepage Writing list, `/blog/`, RSS, and sitemap
-   update themselves from the files.
+   about a minute. `/blog/`, RSS, and the sitemap update themselves
+   from the files; homepage Writing shows pinned posts (below).
 
 Projects work the same way in `src/content/projects/`: one Markdown file
-per project, `order` controls homepage position.
+per project, `order` controls position.
+
+## Pin to the homepage
+
+Homepage Projects and Writing show pinned items only. Set
+`pinned: true` in a project or post frontmatter to show it on the
+homepage, `pinned: false` (the default) to keep it on its all list
+only: `/projects/` and `/blog/`, where pinned items carry a Pinned
+label. Commit and push; CI fails if an unpinned item leaks onto the
+homepage or a pinned one goes missing.
 
 ## Why this stack
 

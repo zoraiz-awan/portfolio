@@ -3,10 +3,14 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer.astro';
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 5);
+// Homepage shows pinned items only. Pin or unpin in each file's
+// frontmatter (pinned: true/false); all lists keep everything.
+const projects = (await getCollection('projects', ({ data }) => data.pinned))
+  .sort((a, b) => a.data.order - b.data.order);
+const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+const posts = allPosts
+  .filter((post) => post.data.pinned)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const fmt = (d: Date) => d.toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' });
 ---
 <Base home title="Zoraiz Awan | Cloud & Software Engineer" description="Cloud & Software Engineer. I deploy and operate cloud platforms and build secure, elegant software.">
@@ -48,6 +52,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-CA', { year: 'numeric', month:
         </li>
       ))}
     </ul>
+    <p><a href="/projects/">All projects</a></p>
   </section>
 
   <section aria-labelledby="writing-heading">
@@ -64,9 +69,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-CA', { year: 'numeric', month:
           </li>
         ))}
       </ul>
-    ) : (
+    ) : allPosts.length === 0 ? (
       <p class="empty">First post soon.</p>
-    )}
+    ) : null}
     <p><a href="/blog/">All writing</a></p>
   </section>
 

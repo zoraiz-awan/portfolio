@@ -28,6 +28,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-CA', { month: 'short', day: 'n
               <a class="row-link" href={`/blog/${post.id}/`}>
                 <span class="row-date">{fmt(post.data.pubDate)}</span>
                 <span class="row-title">{post.data.title}</span>
+              {post.data.pinned && <span class="pin-label">Pinned</span>}
                 <div class="row-summary">{post.data.description}</div>
               </a>
             </li>

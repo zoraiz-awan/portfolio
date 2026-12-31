@@ -123,7 +123,37 @@ async function checkDist() {
     }
   }
   console.log(`dist: checked ${htmlFiles.length} html pages, ${external.size} external links`);
+  await checkPinned();
   for (const url of external) await checkExternal(url);
+}
+
+// Homepage must show pinned projects/posts and nothing unpinned.
+// Frontmatter in src/content is the source of truth for the selection.
+async function checkPinned() {
+  const home = await readFile(path.join(root, 'dist/index.html'), 'utf8');
+  for (const kind of ['projects', 'blog']) {
+    const dir = path.join(root, 'src/content', kind);
+    const listPage = await readFile(path.join(root, 'dist', kind, 'index.html'), 'utf8');
+    let pinnedCount = 0;
+    for (const f of await walk(dir, ['.md'])) {
+      const slug = path.basename(f, '.md');
+      const fm = (await readFile(f, 'utf8')).split('---')[1] ?? '';
+      if (/^draft:\s*true/m.test(fm)) continue;
+      const pinned = /^pinned:\s*true/m.test(fm);
+      if (pinned) pinnedCount++;
+      const href = `href="/${kind}/${slug}/"`;
+      if (pinned && !home.includes(href))
+        fail(`pinned ${kind}/${slug} missing from homepage`);
+      if (!pinned && home.includes(href))
+        fail(`unpinned ${kind}/${slug} leaked onto homepage`);
+      if (!listPage.includes(href))
+        fail(`${kind}/${slug} missing from /${kind}/ all list`);
+    }
+    const labels = (listPage.match(/class="pin-label"/g) || []).length;
+    if (labels !== pinnedCount)
+      fail(`/${kind}/ shows ${labels} Pinned labels, frontmatter has ${pinnedCount} pinned`);
+    console.log(`pinned: ${kind} ${pinnedCount} on homepage, all list verified`);
+  }
 }
 
 const mode = process.argv[2];

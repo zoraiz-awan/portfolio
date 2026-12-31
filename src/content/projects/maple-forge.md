@@ -3,6 +3,7 @@ title: Maple Forge
 summary: Internal DevSecOps platform on Azure AKS, with Azure OpenAI and AI Search.
 stack: Azure AKS · Azure OpenAI · Azure AI Search · RAG
 order: 1
+pinned: true
 ---
 
 ## Why this exists

@@ -3,6 +3,7 @@ title: Atrades
 summary: Personal systematic trading project built around a Donchian breakout strategy.
 stack: Pine Script · FastAPI · TimescaleDB
 order: 2
+pinned: true
 ---
 
 ## Why this exists

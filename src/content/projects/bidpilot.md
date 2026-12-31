@@ -3,6 +3,7 @@ title: BidPilot
 summary: "Concept: an AI agent that finds, qualifies, and drafts RFP responses for service firms."
 stack: AI agents · Verified-documents vault · Human approval before submit
 order: 4
+pinned: true
 ---
 
 ## Why this exists

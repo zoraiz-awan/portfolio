@@ -11,6 +11,9 @@ const blog = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     draft: z.boolean().default(false),
+    // pinned: true puts the post in homepage Writing. Default off,
+    // so a new post never lands on the homepage by accident.
+    pinned: z.boolean().default(false),
   }),
 });
 
@@ -21,6 +24,9 @@ const projects = defineCollection({
     summary: z.string(),
     stack: z.string(),
     order: z.number(),
+    // pinned: true puts the project on the homepage. The full list
+    // always lives at /projects/ either way.
+    pinned: z.boolean().default(false),
     link: z.string().url().optional(),
     linkLabel: z.string().optional(),
   }),
