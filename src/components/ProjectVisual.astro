@@ -1,0 +1,59 @@
+---
+/* Line diagram per project for the all-projects list. Drawn in
+   currentColor so one diagram works in light and dark. Unknown
+   slugs get the generic node diagram, so a new project never
+   renders an empty panel. */
+interface Props { slug: string; }
+const { slug } = Astro.props;
+---
+
+<div class="proj-visual" aria-hidden="true">
+  {slug === 'maple-forge' && (
+    <svg viewBox="0 0 640 300" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="120" cy="150" r="34" /><circle cx="320" cy="80" r="34" />
+      <circle cx="320" cy="220" r="34" /><circle cx="520" cy="150" r="34" />
+      <path d="M154 138 L286 92 M154 162 L286 208 M354 92 L486 138 M354 208 L486 162" />
+      <circle cx="120" cy="150" r="5" fill="currentColor" stroke="none" />
+      <circle cx="520" cy="150" r="5" fill="currentColor" stroke="none" />
+      <text x="120" y="215" fill="currentColor" stroke="none" font-size="14" text-anchor="middle">Ask</text>
+      <text x="320" y="45" fill="currentColor" stroke="none" font-size="14" text-anchor="middle">Retrieve</text>
+      <text x="320" y="285" fill="currentColor" stroke="none" font-size="14" text-anchor="middle">Deploy</text>
+      <text x="520" y="215" fill="currentColor" stroke="none" font-size="14" text-anchor="middle">Answer</text>
+    </svg>
+  )}
+  {slug === 'atrades' && (
+    <svg viewBox="0 0 640 300" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M40 250 H600 M40 250 V40" opacity="0.35" />
+      <path d="M40 210 L140 190 L220 215 L310 150 L400 165 L490 90 L600 70" stroke-width="2" class="proj-visual-strong" />
+      <path d="M40 160 H600" stroke-dasharray="5 7" />
+      <circle cx="490" cy="90" r="5" fill="currentColor" stroke="none" class="proj-visual-strong" />
+      <text x="490" y="65" fill="currentColor" stroke="none" font-size="14" text-anchor="middle">Breakout</text>
+    </svg>
+  )}
+  {slug === 'odyssey-shuttles' && (
+    <svg viewBox="0 0 640 300" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M70 240 C200 240 220 90 350 90 S520 150 570 70" stroke-width="2" class="proj-visual-strong" />
+      <circle cx="70" cy="240" r="6" fill="currentColor" stroke="none" class="proj-visual-strong" />
+      <circle cx="350" cy="90" r="5" />
+      <circle cx="570" cy="70" r="6" fill="currentColor" stroke="none" class="proj-visual-strong" />
+      <path d="M70 120 H300 M340 240 H570" opacity="0.35" stroke-dasharray="4 8" />
+      <text x="70" y="272" fill="currentColor" stroke="none" font-size="14">Ottawa</text>
+      <text x="570" y="45" fill="currentColor" stroke="none" font-size="14" text-anchor="end">Toronto</text>
+    </svg>
+  )}
+  {slug === 'bidpilot' && (
+    <svg viewBox="0 0 640 300" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="150" y="45" width="220" height="210" />
+      <rect x="300" y="45" width="220" height="210" class="proj-visual-strong" />
+      <path d="M180 95 H340 M180 130 H310 M180 165 H330 M330 95 H490 M330 130 H460 M330 165 H480" />
+      <path d="M330 210 l18 18 l36 -40" stroke-width="2" class="proj-visual-strong" />
+    </svg>
+  )}
+  {!['maple-forge', 'atrades', 'odyssey-shuttles', 'bidpilot'].includes(slug) && (
+    <svg viewBox="0 0 640 300" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="170" cy="150" r="34" /><circle cx="320" cy="150" r="34" /><circle cx="470" cy="150" r="34" />
+      <path d="M204 150 H286 M354 150 H436" />
+      <circle cx="320" cy="150" r="5" fill="currentColor" stroke="none" class="proj-visual-strong" />
+    </svg>
+  )}
+</div>

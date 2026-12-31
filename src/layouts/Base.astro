@@ -3,8 +3,8 @@ import '@fontsource/allura';
 import '../styles/global.css';
 import Intro from '../components/Intro.astro';
 
-interface Props { title: string; description: string; home?: boolean; }
-const { title, description, home = false } = Astro.props;
+interface Props { title: string; description: string; home?: boolean; wide?: boolean; }
+const { title, description, home = false, wide = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -43,7 +43,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <a class="skip-link" href="#main">Skip to content</a>
     <Intro />
     <div id="page">
-      <main id="main" class="column">
+      <main id="main" class={wide ? undefined : "column"}>
         <slot />
       </main>
     </div>

@@ -2,28 +2,39 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Footer from '../../components/Footer.astro';
+import SiteMenu from '../../components/SiteMenu.astro';
+import ProjectVisual from '../../components/ProjectVisual.astro';
 
 // Every project lives here. Pinned ones also show on the homepage;
 // flip pinned in a project's frontmatter to change the selection.
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order,
 );
+const menuProjects = projects.map((p) => ({ id: p.id, title: p.data.title }));
 ---
-<Base title="Projects | Zoraiz Awan" description="Projects by Zoraiz Awan: cloud platforms, AI agents, trading systems, and operations.">
-  <a class="back" href="/">&larr; Home</a>
-  <article>
-    <h1>Projects</h1>
-    <ul class="rows">
-      {projects.map((p) => (
-        <li>
-          <a class="row-link" href={`/projects/${p.id}/`}>
-            <span class="row-title">{p.data.title}</span>
-            {p.data.pinned && <span class="pin-label">Pinned</span>}
-            <div class="row-summary">{p.data.summary}</div>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </article>
-  <Footer />
+
+<Base title="Projects | Zoraiz Awan" description="Projects by Zoraiz Awan: cloud platforms, AI agents, trading systems, and operations." wide>
+  <div class="proj-column">
+    <SiteMenu projects={menuProjects} />
+    <p class="crumbs"><a href="/">Home</a> &nbsp;/&nbsp; Projects</p>
+    <h1 class="proj-h1">Projects</h1>
+    <p class="proj-lede">
+      Platforms, trading systems, and businesses I build and operate.
+      Pinned projects also show on the homepage.
+    </p>
+
+    {projects.map((p) => (
+      <a class="proj-entry" href={`/projects/${p.id}/`}>
+        <ProjectVisual slug={p.id} />
+        <span class="proj-meta">
+          <span>{p.data.stack}</span>
+          {p.data.pinned && <span class="pin-label">Pinned</span>}
+        </span>
+        <h2>{p.data.title}</h2>
+        <p class="proj-summary">{p.data.summary}</p>
+      </a>
+    ))}
+
+    <Footer />
+  </div>
 </Base>

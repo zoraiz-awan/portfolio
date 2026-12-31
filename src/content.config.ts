@@ -27,6 +27,10 @@ const projects = defineCollection({
     // pinned: true puts the project on the homepage. The full list
     // always lives at /projects/ either way.
     pinned: z.boolean().default(false),
+    // Optional docs meta rows. Only set when true for that project;
+    // the detail page omits rows that are not set.
+    role: z.string().optional(),
+    users: z.string().optional(),
     link: z.string().url().optional(),
     linkLabel: z.string().optional(),
   }),

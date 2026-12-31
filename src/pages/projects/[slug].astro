@@ -2,22 +2,137 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Footer from '../../components/Footer.astro';
+import SiteMenu from '../../components/SiteMenu.astro';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  return projects.map((p) => ({ params: { slug: p.id }, props: { project: p } }));
+  const projects = (await getCollection('projects')).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return projects.map((p, i) => ({
+    params: { slug: p.id },
+    props: {
+      project: p,
+      all: projects.map((x) => ({ id: x.id, title: x.data.title })),
+      // Wrap around so the first project still has a previous link.
+      prev: projects[(i - 1 + projects.length) % projects.length],
+      next: projects[(i + 1) % projects.length],
+    },
+  }));
 }
-const { project } = Astro.props;
-const { Content } = await render(project);
+const { project, all, prev, next } = Astro.props;
+const { Content, headings } = await render(project);
+const toc = headings.filter((h) => h.depth === 2);
+const d = project.data;
 ---
-<Base title={`${project.data.title} | Zoraiz Awan`} description={project.data.summary}>
-  <a class="back" href="/">&larr; Home</a>
-  <article>
-    <h1>{project.data.title}</h1>
-    <p class="lede">{project.data.summary}</p>
-    <Content />
-    <p class="stack-line">{project.data.stack}</p>
-    {project.data.link && <p><a href={project.data.link}>{project.data.linkLabel ?? project.data.link}</a></p>}
-  </article>
-  <Footer />
+
+<Base title={`${d.title} | Zoraiz Awan`} description={d.summary} wide>
+  <SiteMenu projects={all} current={project.id} mobileOnly />
+  <div class="docs-layout">
+    <aside class="docs-rail">
+      <div class="docs-who">
+        <a class="docs-name" href="/">Zoraiz Awan</a>
+        <div class="docs-role">Cloud &amp; Software Engineer</div>
+      </div>
+      <p class="rail-label">Projects</p>
+      <nav aria-label="Projects">
+        {all.map((p) => (
+          <a
+            href={`/projects/${p.id}/`}
+            class:list={[{ current: p.id === project.id }]}
+            aria-current={p.id === project.id ? 'page' : undefined}
+          >
+            {p.title}
+          </a>
+        ))}
+      </nav>
+      <div class="docs-rail-sub">
+        <p class="rail-label">Elsewhere</p>
+        <nav aria-label="Elsewhere">
+          <a href="https://github.com/zoraiz-awan">GitHub</a>
+          <a href="https://www.linkedin.com/in/zoraizawan">LinkedIn</a>
+          <a href="mailto:tozoraizn@gmail.com">Email</a>
+        </nav>
+      </div>
+    </aside>
+
+    <article class="docs-main">
+      <p class="crumbs"><a href="/projects/">Projects</a> &nbsp;/&nbsp; {d.title}</p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+
+      <div class="docs-meta">
+        <table>
+          <tbody>
+            <tr><th scope="row">Stack</th><td>{d.stack}</td></tr>
+            {d.role && <tr><th scope="row">Role</th><td>{d.role}</td></tr>}
+            {d.users && <tr><th scope="row">Users</th><td>{d.users}</td></tr>}
+            {d.link && (
+              <tr>
+                <th scope="row">Link</th>
+                <td><a href={d.link}>{d.linkLabel ?? d.link}</a></td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="docs-body">
+        <Content />
+      </div>
+
+      <nav class="prevnext" aria-label="More projects">
+        <a href={`/projects/${prev.id}/`}>
+          <span class="dir">Previous</span>
+          <span class="name">{prev.data.title}</span>
+        </a>
+        <a class="next" href={`/projects/${next.id}/`}>
+          <span class="dir">Next</span>
+          <span class="name">{next.data.title}</span>
+        </a>
+      </nav>
+
+      <Footer />
+    </article>
+
+    {toc.length > 0 && (
+      <aside class="docs-toc">
+        <p class="rail-label">On this page</p>
+        <nav aria-label="On this page">
+          {toc.map((h) => <a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>)}
+        </nav>
+      </aside>
+    )}
+  </div>
 </Base>
+
+<script>
+  // Heading anchors on hover, plus scrollspy for the right rail.
+  // Both are progressive: the page reads fine without them.
+  const headings = document.querySelectorAll<HTMLElement>('.docs-body h2[id]');
+  headings.forEach((h) => {
+    const a = document.createElement('a');
+    a.className = 'heading-anchor';
+    a.href = `#${h.id}`;
+    a.textContent = '#';
+    a.setAttribute('aria-label', `Link to ${h.textContent}`);
+    h.appendChild(a);
+  });
+
+  const links = new Map<string, HTMLElement>();
+  document.querySelectorAll<HTMLElement>('[data-toc-link]').forEach((a) => {
+    if (a.dataset.tocLink) links.set(a.dataset.tocLink, a);
+  });
+  if (links.size && 'IntersectionObserver' in window) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.classList.remove('active'));
+          links.get(e.target.id)?.classList.add('active');
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    );
+    headings.forEach((h) => spy.observe(h));
+  }
+</script>
