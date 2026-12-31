@@ -24,6 +24,48 @@ const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
   const root = document.documentElement;
   let timers: number[] = [];
   let playing = false;
+  let audio: AudioContext | null = null;
+  let penNodes: { stop: () => void } | null = null;
+
+  // Pen on paper, generated: filtered noise with a scratchy gain envelope.
+  // Only runs after a click or key press, browsers block audio before that.
+  function startPenSound() {
+    try {
+      audio ??= new AudioContext();
+      void audio.resume();
+      const ctx = audio;
+      const dur = WRITE_MS / 1000;
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let n = 0; n < data.length; n++) data[n] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = 0.8;
+      const gain = ctx.createGain();
+      const t = ctx.currentTime;
+      // Stroke rhythm: scratch bursts with short lifts between letters.
+      gain.gain.setValueAtTime(0, t);
+      const strokes = 11;
+      for (let k = 0; k < strokes; k++) {
+        const start = t + (dur / strokes) * k;
+        const len = dur / strokes;
+        filter.frequency.setValueAtTime(1800 + Math.random() * 1600, start);
+        gain.gain.linearRampToValueAtTime(0.05, start + len * 0.25);
+        gain.gain.linearRampToValueAtTime(0.012, start + len * 0.7);
+        gain.gain.linearRampToValueAtTime(0.0001, start + len * 0.95);
+      }
+      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.start();
+      penNodes = { stop: () => { try { src.stop(); } catch { /* already ended */ } } };
+    } catch { /* audio unavailable; intro stays silent */ }
+  }
+
+  function stopPenSound() {
+    penNodes?.stop();
+    penNodes = null;
+  }
 
   function clearTimers() {
     timers.forEach((t) => window.clearTimeout(t));
@@ -31,13 +73,14 @@ const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
   }
 
   function finish() {
+    stopPenSound();
     clearTimers();
     playing = false;
     root.classList.remove('intro-playing', 'intro-writing', 'intro-hint', 'intro-revealing');
     try { localStorage.setItem('intro-seen', '1'); } catch { /* private mode */ }
   }
 
-  function play() {
+  function play(withSound = false) {
     if (playing) return;
     playing = true;
     clearTimers();
@@ -46,6 +89,7 @@ const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
     // Force reflow so re-adding the writing class restarts letter animations.
     void document.body.offsetHeight;
     root.classList.add('intro-writing');
+    if (withSound) startPenSound();
     timers.push(window.setTimeout(() => root.classList.add('intro-hint'), 400));
     timers.push(window.setTimeout(() => {
       root.classList.remove('intro-hint');
@@ -63,13 +107,13 @@ const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
   window.addEventListener('wheel', skip, { passive: true });
   window.addEventListener('touchmove', skip, { passive: true });
   window.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() === 'r' && !playing) play();
+    if (e.key.toLowerCase() === 'r' && !playing) play(true);
     else skip();
   });
 
   document.querySelector('[data-replay-intro]')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    play();
+    play(true);
   });
 
   if (root.classList.contains('intro-playing')) play();

@@ -9,6 +9,7 @@ const contacts = [
 ---
 <footer>
   <div class="contact">
+    <span class="contact-item"><a href="/">Home</a></span>
     {contacts.map((c) => (
       <span class="contact-item">
         <a href={c.href}>{c.label}</a>
@@ -48,9 +49,31 @@ const contacts = [
     });
   });
 
+  // Small switch click, generated. Dark is a lower thunk, light a higher tick.
+  let clickAudio: AudioContext | null = null;
+  function playToggleClick(toDark: boolean) {
+    try {
+      clickAudio ??= new AudioContext();
+      void clickAudio.resume();
+      const ctx = clickAudio;
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(toDark ? 320 : 640, t);
+      osc.frequency.exponentialRampToValueAtTime(toDark ? 140 : 320, t + 0.07);
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.1);
+    } catch { /* audio unavailable; toggle still works */ }
+  }
+
   document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
     const root = document.documentElement;
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    playToggleClick(next === 'dark');
     root.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch { /* private mode */ }
   });
