@@ -10,7 +10,7 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { Content } = await render(project);
 ---
-<Base title={`${project.data.title} — Zoraiz Awan`} description={project.data.summary}>
+<Base title={`${project.data.title} | Zoraiz Awan`} description={project.data.summary}>
   <a class="back" href="/">&larr; Home</a>
   <article>
     <h1>{project.data.title}</h1>

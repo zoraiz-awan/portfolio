@@ -75,8 +75,16 @@ GitHub repo -> Cloudflare Pages (connected once in the dashboard, build
 command `npm run build`, output `dist`) -> every push to `main` deploys,
 pull requests get preview URLs. Custom domain `zoraizawan.com`, HTTPS
 forced by Cloudflare, `www` redirected to the apex in Cloudflare settings.
-CI (`.github/workflows/ci.yml`) runs type-check and build on every push;
-Dependabot opens weekly dependency updates.
+CI (`.github/workflows/ci.yml`) runs on every push, zero extra
+dependencies: copy rules lint (no em dash, banned AI vocabulary, filler,
+`scripts/ci-checks.mjs rules`), ESLint, type-check, build, then dist checks
+(internal/external links, broken images, basic HTML/a11y/SEO, bundle
+budget) and 390px/1440px screenshots kept as a 7-day artifact. Full
+Lighthouse and Playwright were skipped on purpose: heavy downloads and
+slow runs for a static site this small, the budget and HTML checks cover
+the same failure modes. LinkedIn returns 999 to bots, treated as
+reachable with a warning, not a failure. Dependabot opens weekly
+dependency updates.
 
 ## Decision log
 

@@ -13,5 +13,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Copy rules: no em dash, no banned AI vocabulary, no filler.
+      - run: npm run check:rules
+      - run: npm run lint
       - run: npm run check
       - run: npm run build
+      # Links (internal + external), broken images, basic HTML/a11y/SEO,
+      # bundle budget. Lean Lighthouse stand-in, zero dependencies.
+      - run: npm run check:dist
+      # 390px + 1440px screenshots with the runner's Chrome, kept as artifact.
+      - run: npm run check:screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: qa-ci/
+          retention-days: 7

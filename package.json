@@ -3,14 +3,19 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "check:rules": "node scripts/ci-checks.mjs rules",
+    "check:dist": "node scripts/ci-checks.mjs dist",
+    "check:screenshots": "bash scripts/screenshots.sh"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.12",

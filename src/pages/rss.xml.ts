@@ -7,7 +7,7 @@ export async function GET(context: APIContext) {
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
   );
   return rss({
-    title: 'Zoraiz Awan — Writing',
+    title: 'Zoraiz Awan | Writing',
     description: 'Writing my mind: AI, finance, and random thoughts.',
     site: context.site ?? 'https://zoraizawan.com',
     items: posts.map((post) => ({
