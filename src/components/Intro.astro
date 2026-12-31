@@ -21,50 +21,60 @@ const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
   const WRITE_MS = 1800;
   const HOLD_MS = 350;
   const REVEAL_MS = 1350;
+  const PEN_URL = '/audio/pen-signature.mp3';
   const root = document.documentElement;
   let timers: number[] = [];
   let playing = false;
-  let audio: AudioContext | null = null;
-  let penNodes: { stop: () => void } | null = null;
 
-  // Pen on paper, generated: filtered noise with a scratchy gain envelope.
-  // Only runs after a click or key press, browsers block audio before that.
+  // Real pen-on-paper recording (CC0, see public/audio/LICENSE.txt), edited
+  // to exactly WRITE_MS with the fade-out ending inside the writing window.
+  // Bytes are fetched on load; decoding waits for the first interaction so
+  // no AudioContext exists before a user gesture. By Replay click time the
+  // buffer is decoded and the context unlocked, so sound and writing start
+  // in the same tick with no decode or resume lag.
+  let audio: AudioContext | null = null;
+  let penBuffer: AudioBuffer | null = null;
+  let penSource: AudioBufferSourceNode | null = null;
+  let penBytes: Promise<ArrayBuffer> | null = null;
+  let penReady: Promise<void> | null = null;
+
+  function fetchPen() {
+    penBytes ??= fetch(PEN_URL).then((r) => r.arrayBuffer()).catch(() => new ArrayBuffer(0));
+    return penBytes;
+  }
+
+  function preparePen() {
+    penReady ??= (async () => {
+      try {
+        audio ??= new AudioContext();
+        const bytes = await fetchPen();
+        if (bytes.byteLength && !penBuffer) {
+          penBuffer = await audio.decodeAudioData(bytes.slice(0));
+        }
+        if (audio.state === 'suspended') await audio.resume();
+      } catch { /* audio unavailable; intro stays silent */ }
+    })();
+    return penReady;
+  }
+
   function startPenSound() {
-    try {
-      audio ??= new AudioContext();
-      void audio.resume();
-      const ctx = audio;
-      const dur = WRITE_MS / 1000;
-      const buffer = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let n = 0; n < data.length; n++) data[n] = Math.random() * 2 - 1;
-      const src = ctx.createBufferSource();
-      src.buffer = buffer;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.Q.value = 0.8;
-      const gain = ctx.createGain();
-      const t = ctx.currentTime;
-      // Stroke rhythm: scratch bursts with short lifts between letters.
-      gain.gain.setValueAtTime(0, t);
-      const strokes = 11;
-      for (let k = 0; k < strokes; k++) {
-        const start = t + (dur / strokes) * k;
-        const len = dur / strokes;
-        filter.frequency.setValueAtTime(1800 + Math.random() * 1600, start);
-        gain.gain.linearRampToValueAtTime(0.05, start + len * 0.25);
-        gain.gain.linearRampToValueAtTime(0.012, start + len * 0.7);
-        gain.gain.linearRampToValueAtTime(0.0001, start + len * 0.95);
-      }
-      src.connect(filter).connect(gain).connect(ctx.destination);
-      src.start();
-      penNodes = { stop: () => { try { src.stop(); } catch { /* already ended */ } } };
-    } catch { /* audio unavailable; intro stays silent */ }
+    if (!audio || !penBuffer) return;
+    stopPenSound();
+    penSource = audio.createBufferSource();
+    penSource.buffer = penBuffer;
+    penSource.connect(audio.destination);
+    penSource.start(audio.currentTime);
+    // Timing hook for sync verification in tests.
+    (window as unknown as { __penTiming?: object }).__penTiming = {
+      audioStartCtx: audio.currentTime,
+      bufferDuration: penBuffer.duration,
+      animStartPerf: performance.now(),
+    };
   }
 
   function stopPenSound() {
-    penNodes?.stop();
-    penNodes = null;
+    try { penSource?.stop(); } catch { /* already ended */ }
+    penSource = null;
   }
 
   function clearTimers() {
@@ -80,16 +90,13 @@ const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
     try { localStorage.setItem('intro-seen', '1'); } catch { /* private mode */ }
   }
 
-  function play(withSound = false) {
-    if (playing) return;
-    playing = true;
+  function startAnimation() {
     clearTimers();
     root.classList.remove('intro-revealing');
     root.classList.add('intro-playing');
     // Force reflow so re-adding the writing class restarts letter animations.
     void document.body.offsetHeight;
     root.classList.add('intro-writing');
-    if (withSound) startPenSound();
     timers.push(window.setTimeout(() => root.classList.add('intro-hint'), 400));
     timers.push(window.setTimeout(() => {
       root.classList.remove('intro-hint');
@@ -98,12 +105,30 @@ const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
     timers.push(window.setTimeout(finish, WRITE_MS + HOLD_MS + REVEAL_MS));
   }
 
+  function play(withSound = false) {
+    if (playing) return;
+    playing = true;
+    if (!withSound) {
+      startAnimation();
+      return;
+    }
+    // Sound first, animation in the same tick. If the buffer is not decoded
+    // or the context is still suspended, both wait together so the writing
+    // never runs ahead of the pen.
+    void preparePen().then(() => {
+      if (!playing) return;
+      startPenSound();
+      startAnimation();
+    });
+  }
+
   function skip() {
     if (playing) finish();
   }
 
   // Skip instantly on tap, scroll, or key: an intro should never be a toll booth.
-  window.addEventListener('pointerdown', skip, { passive: true });
+  // The first pointer interaction also unlocks and decodes the pen sound.
+  window.addEventListener('pointerdown', () => { void preparePen(); skip(); }, { passive: true });
   window.addEventListener('wheel', skip, { passive: true });
   window.addEventListener('touchmove', skip, { passive: true });
   window.addEventListener('keydown', (e) => {
@@ -111,10 +136,16 @@ const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
     else skip();
   });
 
-  document.querySelector('[data-replay-intro]')?.addEventListener('click', (e) => {
+  const replayBtn = document.querySelector('[data-replay-intro]');
+  // Decode ahead of the click: hover, focus, or touchstart all precede it.
+  replayBtn?.addEventListener('pointerenter', () => { void preparePen(); });
+  replayBtn?.addEventListener('focus', () => { void preparePen(); });
+  replayBtn?.addEventListener('touchstart', () => { void preparePen(); }, { passive: true });
+  replayBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     play(true);
   });
 
+  fetchPen();
   if (root.classList.contains('intro-playing')) play();
 </script>
