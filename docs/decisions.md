@@ -3,6 +3,13 @@
 Short records of choices that shape the site. Newest first. Format:
 date, decision, why, what would change it.
 
+## 2027-01-01: Whisper pen sound, chosen by audition
+
+The raw recording excerpt sounded too rough. Three smoother variants
+were made from the same CC0 source and auditioned; the owner picked
+variant 3, whisper: quieter, airier, slower envelope. Sound choices
+get auditioned, not guessed.
+
 ## 2026-12-31: Docs in the repo, no GitHub Wiki
 
 Documentation lives in `docs/`, versioned and reviewed with code.

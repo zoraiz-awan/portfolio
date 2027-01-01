@@ -9,5 +9,9 @@ https://creativecommons.org/publicdomain/zero/1.0/
 Verified on the Freesound page 2026-12-31. CC0 allows copy, modification,
 distribution, and commercial use without permission or attribution.
 
-Edit made here: 1.8 second excerpt (11.0s to 12.8s of the recording),
-mono, level raised, 3ms fade in, 70ms fade out, encoded as MP3.
+Edit made here: derived from a 1.8 second excerpt (11.0s to 12.8s of the
+recording). Whisper variant chosen by the site owner 2027-01-01 from three
+auditioned options: airier 1.1 to 6.8 kHz bed plus compressed original,
+quieter level, slower envelope, exactly 1.800s, fade ends inside the
+writing window, mono MP3. Smoother than the raw excerpt, which the owner
+rejected as too rough.
