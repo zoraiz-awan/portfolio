@@ -51,7 +51,11 @@ const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
         if (bytes.byteLength && !penBuffer) {
           penBuffer = await audio.decodeAudioData(bytes.slice(0));
         }
-        if (audio.state === 'suspended') await audio.resume();
+        // No resume() here. Hover and focus call this before any gesture,
+        // and a resume() issued then can stay pending forever in Chrome,
+        // which used to deadlock Replay: the cached promise never settled
+        // and the animation waited on it. Resume happens in play(), inside
+        // the click, every time.
       } catch { /* audio unavailable; intro stays silent */ }
     })();
     return penReady;
@@ -112,12 +116,17 @@ const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
       startAnimation();
       return;
     }
-    // Sound first, animation in the same tick. If the buffer is not decoded
-    // or the context is still suspended, both wait together so the writing
-    // never runs ahead of the pen.
-    void preparePen().then(() => {
+    // Sound and animation start in the same tick. Audio must never block
+    // the animation: resume and decode race a short timeout, and if audio
+    // is not ready by then the writing starts silent rather than not at all.
+    const ready = (async () => {
+      await preparePen();
+      if (audio && audio.state === 'suspended') await audio.resume();
+    })().catch(() => { /* silent fallback */ });
+    const timeout = new Promise((resolve) => window.setTimeout(resolve, 250));
+    void Promise.race([ready, timeout]).then(() => {
       if (!playing) return;
-      startPenSound();
+      if (audio && audio.state === 'running') startPenSound();
       startAnimation();
     });
   }
@@ -128,7 +137,13 @@ const letters = [...name].map((ch) => ({ ch, index: ch === ' ' ? -1 : i++ }));
 
   // Skip instantly on tap, scroll, or key: an intro should never be a toll booth.
   // The first pointer interaction also unlocks and decodes the pen sound.
-  window.addEventListener('pointerdown', () => { void preparePen(); skip(); }, { passive: true });
+  window.addEventListener('pointerdown', (e) => {
+    void preparePen();
+    // Pressing Replay is not a skip. Without this, the press that starts
+    // a replay could also finish it.
+    if ((e.target as HTMLElement).closest('[data-replay-intro]')) return;
+    skip();
+  }, { passive: true });
   window.addEventListener('wheel', skip, { passive: true });
   window.addEventListener('touchmove', skip, { passive: true });
   window.addEventListener('keydown', (e) => {

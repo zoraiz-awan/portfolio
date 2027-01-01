@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "check:rules": "node scripts/ci-checks.mjs rules",
     "check:dist": "node scripts/ci-checks.mjs dist",
-    "check:screenshots": "bash scripts/screenshots.sh"
+    "check:screenshots": "bash scripts/screenshots.sh",
+    "test:replay": "node scripts/test-replay.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.12",
