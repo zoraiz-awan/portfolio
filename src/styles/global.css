@@ -8,6 +8,8 @@
   --surface: #ffffff;
   --tint: #efedeb;
   --ink: #1e3a8a;
+  /* Signature green, owner choice 2027-01-01. Deep enough on light bg. */
+  --sig: #1e7a34;
   --column: 640px;
   color-scheme: light;
 }
@@ -20,6 +22,7 @@
   --tint: #1f1f1f;
   /* Ink blue is too dark on #111, so the signature lifts in dark mode. */
   --ink: #93c5fd;
+  --sig: #7bc47f;
   color-scheme: dark;
 }
 
@@ -133,16 +136,20 @@ html.intro-revealing #page {
 html.intro-playing #intro, html.intro-revealing #intro { display: flex; }
 #intro .signature {
   font-family: 'Allura', cursive; font-size: clamp(56px, 13vw, 96px);
-  color: var(--ink); line-height: 1; white-space: nowrap; user-select: none;
+  color: var(--sig); line-height: 1; white-space: nowrap; user-select: none;
 }
 #intro .signature .ch {
   display: inline-block;
   /* Each letter is wiped in left-to-right in sequence, so the name
-     reads as being written rather than fading in as a block. The clip
-     extends well past the glyph box on every side: Allura flourishes,
-     the Z especially, draw outside the box and were visibly cut at
-     -20% vertical. Negative insets keep the full stroke. */
-  clip-path: inset(-70% 130% -70% -30%);
+     reads as being written rather than fading in as a block.
+     Padding grows the box past the glyph, negative margin keeps the
+     layout position: Allura flourishes, the Z bottom loop especially,
+     draw outside the glyph box and clip-path cuts them at the box
+     edge. Negative clip insets did not save it in Chrome, padding
+     does. Verified rendered with the real font, Z whole. */
+  padding: 0.45em 0.18em;
+  margin: -0.45em -0.18em;
+  clip-path: inset(0 100% 0 0);
   opacity: 0;
 }
 html.intro-writing #intro .signature .ch {
@@ -150,8 +157,8 @@ html.intro-writing #intro .signature .ch {
   animation-delay: calc(var(--i) * 0.145s);
 }
 @keyframes write-letter {
-  from { clip-path: inset(-70% 130% -70% -30%); opacity: 1; }
-  to { clip-path: inset(-70% -10% -70% -30%); opacity: 1; }
+  from { clip-path: inset(0 100% 0 0); opacity: 1; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
 }
 html.intro-revealing #intro {
   /* Signature dissolves into the fog while the page sharpens under it. */

@@ -163,9 +163,9 @@ async function checkPinned() {
 async function checkSignatureClip() {
   const cssFiles = await walk(path.join(root, 'dist'), ['.css']);
   const css = (await Promise.all(cssFiles.map((f) => readFile(f, 'utf8')))).join('\n');
-  if (!css.includes('inset(-70% -10% -70% -30%)'))
-    fail('signature clip-path no longer extends past glyph box, Z flourish will be cut');
-  else console.log('signature: clip extends past glyph box, flourishes intact');
+  if (!css.includes('padding:.45em .18em') && !css.includes('padding: 0.45em 0.18em'))
+    fail('signature letter padding gone, Z flourish will be cut by clip-path');
+  else console.log('signature: padded letter boxes, flourishes intact');
 }
 
 const mode = process.argv[2];
