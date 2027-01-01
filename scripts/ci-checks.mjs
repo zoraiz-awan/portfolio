@@ -124,6 +124,7 @@ async function checkDist() {
   }
   console.log(`dist: checked ${htmlFiles.length} html pages, ${external.size} external links`);
   await checkPinned();
+  await checkSignatureClip();
   for (const url of external) await checkExternal(url);
 }
 
@@ -154,6 +155,17 @@ async function checkPinned() {
       fail(`/${kind}/ shows ${labels} Pinned labels, frontmatter has ${pinnedCount} pinned`);
     console.log(`pinned: ${kind} ${pinnedCount} on homepage, all list verified`);
   }
+}
+
+// Signature letters wipe in with clip-path. Allura flourishes draw
+// outside the glyph box, so the clip must extend far past it or the
+// Z gets visibly cut (owner caught this 2027-01-01 at -20% vertical).
+async function checkSignatureClip() {
+  const cssFiles = await walk(path.join(root, 'dist'), ['.css']);
+  const css = (await Promise.all(cssFiles.map((f) => readFile(f, 'utf8')))).join('\n');
+  if (!css.includes('inset(-70% -10% -70% -30%)'))
+    fail('signature clip-path no longer extends past glyph box, Z flourish will be cut');
+  else console.log('signature: clip extends past glyph box, flourishes intact');
 }
 
 const mode = process.argv[2];
