@@ -178,8 +178,10 @@ html.intro-hint #intro .hint { opacity: 0.75; }
 }
 
 .logo-strip {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; flex-wrap: wrap;
+  /* Flow left to right in order. space-between pushed a wrapped last
+     logo to the far right on mobile, away from the one before it. */
+  display: flex; align-items: center; justify-content: flex-start;
+  gap: 16px 24px; flex-wrap: wrap;
   padding: 20px 0; margin: 28px 0 8px;
   border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
