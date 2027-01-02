@@ -47,11 +47,15 @@ let ws;
 try {
   // Wait for the debugging endpoint, then grab the page target.
   let target;
-  for (let n = 0; n < 50 && !target; n++) {
+  // Sleep every round, not only on fetch errors: an empty target list
+  // otherwise burns all retries in milliseconds before Chrome is up,
+  // which flaked PR CI twice on 2027-01-02. by M
+  for (let n = 0; n < 100 && !target; n++) {
     try {
       const list = await (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/list`)).json();
       target = list.find((t) => t.type === 'page');
-    } catch { await sleep(200); }
+    } catch { /* endpoint not up yet */ }
+    if (!target) await sleep(200);
   }
   if (!target) throw new Error('Chrome debugging target never appeared');
 
